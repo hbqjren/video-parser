@@ -1,0 +1,8 @@
+{
+  "ok": false,
+  "task_id": "tmxzmff7e_ceaecv",
+  "input_url": "https://v.douyin.com/sDP9kmsKXY0/",
+  "generated_at": "2026-12-23T04:15:58.745391+00:00",
+  "error": "ERROR: [Douyin] 7722080062580788514: Fresh cookies (not necessarily logged in) are needed",
+  "error_detail": "DownloadError: ERROR: [Douyin] 7722080062580788514: Fresh cookies (not necessarily logged in) are needed"
+}
