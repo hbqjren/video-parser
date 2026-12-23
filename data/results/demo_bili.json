@@ -1,8 +1,0 @@
-{
-  "ok": false,
-  "task_id": "demo_bili",
-  "input_url": "https://www.bilibili.com/video/BV1GJ411x7h7",
-  "generated_at": "2026-12-23T02:13:07.648386+00:00",
-  "error": "ERROR: [BiliBili] 1GJ411x7h7: Unable to download webpage: HTTP Error 412: Precondition Failed (caused by <HTTPError 412: Precondition Failed>)",
-  "error_detail": "DownloadError: ERROR: [BiliBili] 1GJ411x7h7: Unable to download webpage: HTTP Error 412: Precondition Failed (caused by <HTTPError 412: Precondition Failed>)"
-}
