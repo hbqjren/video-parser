@@ -45,9 +45,11 @@ def normalize_format(f):
     url = f.get("url")
     if not url:
         return None
-    vcodec = f.get("vcodec") or "none"
-    acodec = f.get("acodec") or "none"
+    vcodec_raw = f.get("vcodec")
+    acodec_raw = f.get("acodec")
     size = f.get("filesize") or f.get("filesize_approx")
+    has_video = (vcodec_raw != "none") if vcodec_raw is not None else bool(f.get("height") or f.get("width") or f.get("fps"))
+    has_audio = (acodec_raw != "none") if acodec_raw is not None else (vcodec_raw == "none")
     return {
         "format_id": str(f.get("format_id") or ""),
         "ext": f.get("ext") or "",
@@ -55,14 +57,14 @@ def normalize_format(f):
         "height": f.get("height"),
         "width": f.get("width"),
         "fps": f.get("fps"),
-        "vcodec": vcodec,
-        "acodec": acodec,
+        "vcodec": vcodec_raw or "unknown",
+        "acodec": acodec_raw or "unknown",
         "tbr": round(f["tbr"], 1) if isinstance(f.get("tbr"), (int, float)) else None,
         "filesize": size,
         "filesize_human": human_size(size),
         "protocol": f.get("protocol") or "",
-        "has_video": vcodec != "none",
-        "has_audio": acodec != "none",
+        "has_video": has_video,
+        "has_audio": has_audio,
         "url": url,
         "http_headers": f.get("http_headers") or {},
     }
@@ -156,7 +158,8 @@ def main():
             "formats": formats,
         })
         result["recommended"] = {
-            "best": pick_best(formats, lambda f: f["has_video"] and f["has_audio"]),
+            "best": pick_best(formats, lambda f: f["has_video"] and f["has_audio"])
+                    or pick_best(formats, lambda f: f["has_video"]),
             "best_video": pick_best(formats, lambda f: f["has_video"]),
             "best_audio": pick_best(formats, lambda f: f["has_audio"] and not f["has_video"]),
         }
