@@ -23,6 +23,8 @@ jobs:
   parse:
     runs-on: ubuntu-latest
     timeout-minutes: 8
+    env:
+      YTDLP_COOKIES: ${{ secrets.YTDLP_COOKIES }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -39,9 +41,7 @@ jobs:
           python -m pip install --upgrade yt-dlp
 
       - name: Prepare cookies (optional)
-        if: ${{ secrets.YTDLP_COOKIES != '' }}
-        env:
-          YTDLP_COOKIES: ${{ secrets.YTDLP_COOKIES }}
+        if: ${{ env.YTDLP_COOKIES != '' }}
         run: |
           printf '%s' "$YTDLP_COOKIES" > "$RUNNER_TEMP/cookies.txt"
           echo "YTDLP_COOKIES_FILE=$RUNNER_TEMP/cookies.txt" >> "$GITHUB_ENV"
