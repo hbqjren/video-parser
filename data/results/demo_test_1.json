@@ -1,0 +1,8 @@
+{
+  "ok": false,
+  "task_id": "demo_test_1",
+  "input_url": "https://www.youtube.com/watch?v=jNQXAC9IVRw",
+  "generated_at": "2026-12-23T02:12:39.988317+00:00",
+  "error": "目标平台要求登录验证，请在仓库 Actions Secrets 中配置 YTDLP_COOKIES 后重试。",
+  "error_detail": "DownloadError: ERROR: [youtube] jNQXAC9IVRw: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies"
+}
