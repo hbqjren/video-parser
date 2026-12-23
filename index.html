@@ -303,7 +303,7 @@ function renderResult(res){
     const tags = [`<span class="fmt-tag ${f.has_video&&f.has_audio?'av':f.has_audio?'a':''}">${esc(f.format_id)}</span>`,
       `<span class="fmt-tag">${esc(f.ext)}</span>`];
     const dim = f.height ? `${f.width||'?'}×${f.height}${f.fps?' @'+Math.round(f.fps)+'fps':''}` : '—';
-    const codec = `${f.has_video?esc(f.vcodec):'—'} / ${f.has_audio?esc(f.acodec):'—'}`;
+    const codec = `${f.has_video&&f.vcodec!=='unknown'?esc(f.vcodec):'—'} / ${f.has_audio&&f.acodec!=='unknown'?esc(f.acodec):'—'}`;
     const isRec = [rec.best,rec.best_video,rec.best_audio].includes(f.format_id);
     return `<tr>
       <td>${tags.join('')}${isRec?'<span class="fmt-tag av">推荐</span>':''}</td>
@@ -314,7 +314,9 @@ function renderResult(res){
   }).join('') || '<tr><td colspan="5">无可用直链</td></tr>';
 
   const byId = Object.fromEntries(formats.map(f=>[f.format_id,f]));
-  const preview = byId[rec.best] || formats.find(f=>f.has_video&&f.has_audio) || formats.find(f=>f.has_video);
+  const playable = f => ['mp4','webm','m4v','ogv','mov'].includes(f.ext);
+  const preview = byId[rec.best] || formats.find(f=>playable(f)&&f.has_video&&f.has_audio)
+    || formats.find(f=>playable(f)&&f.has_video) || formats.find(f=>f.has_video) || formats[0];
   if(preview && preview.url){
     $('playerWrap').style.display='block';
     $('player').poster = res.thumbnail||'';
