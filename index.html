@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VideoParse · 视频解析站</title>
+<style>
+  :root{
+    --bg:#0b1020; --bg2:#111a33; --card:rgba(255,255,255,.055);
+    --card-strong:rgba(255,255,255,.085); --border:rgba(255,255,255,.11);
+    --text:#eef2ff; --muted:#9aa7c7; --accent:#5eead4; --accent2:#818cf8;
+    --danger:#fb7185; --ok:#34d399; --warn:#fbbf24;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    color:var(--text);background:radial-gradient(1200px 600px at 15% -10%,#1d2b64 0%,transparent 60%),
+    radial-gradient(900px 500px at 90% 0%,#0f4c5c 0%,transparent 55%),var(--bg);line-height:1.55}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:1080px;margin:0 auto;padding:28px 20px 80px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:28px}
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent2));
+    display:grid;place-items:center;font-size:20px;font-weight:800;color:#08101f;box-shadow:0 8px 24px rgba(94,234,212,.22)}
+  h1{font-size:21px;margin:0;letter-spacing:.3px}
+  .sub{font-size:12px;color:var(--muted);margin-top:2px}
+  .pill{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border:1px solid var(--border);
+    background:var(--card);border-radius:999px;font-size:12px;color:var(--muted)}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok)}
+  .dot.off{background:var(--warn);box-shadow:0 0 10px var(--warn)}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:22px;
+    backdrop-filter:blur(14px);box-shadow:0 16px 40px rgba(0,0,0,.22)}
+  .card + .card{margin-top:18px}
+  .card h2{font-size:15px;margin:0 0 14px;display:flex;align-items:center;gap:8px}
+  .badge{font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(129,140,248,.2);color:#c7d2fe;font-weight:500}
+  label{display:block;font-size:12px;color:var(--muted);margin:0 0 6px}
+  input[type=text],input[type=password],select{width:100%;padding:12px 14px;border-radius:11px;
+    border:1px solid var(--border);background:rgba(6,11,25,.55);color:var(--text);font-size:14px;outline:none}
+  input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(94,234,212,.12)}
+  .row{display:grid;gap:12px;grid-template-columns:repeat(3,1fr)}
+  .row.two{grid-template-columns:1fr 1fr}
+  .btn{border:0;border-radius:11px;padding:11px 18px;font-size:14px;font-weight:600;cursor:pointer;
+    transition:transform .12s ease,opacity .12s ease;background:linear-gradient(135deg,var(--accent),#67e8f9);color:#071320}
+  .btn:hover{transform:translateY(-1px)}
+  .btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+  .btn.ghost{background:var(--card-strong);color:var(--text);border:1px solid var(--border)}
+  .btn.sm{padding:6px 11px;font-size:12px;border-radius:8px}
+  .btn.danger{background:rgba(251,113,133,.16);color:#fda4af;border:1px solid rgba(251,113,133,.3)}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+  .hint{font-size:12px;color:var(--muted)}
+  .hint code{background:rgba(255,255,255,.08);padding:1px 5px;border-radius:5px;color:#c7d2fe}
+  details{margin-top:10px}
+  summary{cursor:pointer;font-size:12px;color:var(--accent)}
+  .notice{padding:10px 13px;border-radius:10px;font-size:12.5px;margin-top:12px;display:none}
+  .notice.err{display:block;background:rgba(251,113,133,.12);border:1px solid rgba(251,113,133,.3);color:#fecdd3}
+  .notice.ok{display:block;background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.3);color:#a7f3d0}
+  .notice.info{display:block;background:rgba(129,140,248,.12);border:1px solid rgba(129,140,248,.3);color:#c7d2fe}
+  .status{margin-top:14px;padding:12px 14px;border-radius:11px;background:rgba(94,234,212,.08);
+    border:1px solid rgba(94,234,212,.22);font-size:13px;display:none;align-items:center;gap:10px}
+  .status.show{display:flex}
+  .spinner{width:15px;height:15px;border:2px solid rgba(94,234,212,.25);border-top-color:var(--accent);
+    border-radius:50%;animation:spin .8s linear infinite;flex:none}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .progress{height:5px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:14px;display:none}
+  .progress.show{display:block}
+  .progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .4s}
+  .meta{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}
+  .thumb{width:230px;max-width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;border:1px solid var(--border);background:#060a16}
+  .info{flex:1;min-width:240px}
+  .info h3{margin:0 0 8px;font-size:19px;line-height:1.35}
+  .stats{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+  .stat{font-size:12px;padding:4px 10px;border-radius:8px;background:var(--card-strong);color:var(--muted)}
+  .stat b{color:var(--text);font-weight:600}
+  .desc{font-size:13px;color:var(--muted);white-space:pre-wrap;max-height:150px;overflow:auto;margin-top:8px}
+  .player{margin-top:16px}
+  .player video{width:100%;max-height:440px;border-radius:12px;background:#000;border:1px solid var(--border)}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:10px}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--border);white-space:nowrap}
+  th{color:var(--muted);font-weight:500;font-size:11.5px}
+  tr:hover td{background:rgba(255,255,255,.03)}
+  .table-wrap{overflow:auto;max-height:440px;border-radius:10px;border:1px solid var(--border)}
+  .fmt-tag{font-size:10.5px;padding:2px 6px;border-radius:5px;background:rgba(129,140,248,.16);color:#c7d2fe;margin-right:4px}
+  .fmt-tag.av{background:rgba(52,211,153,.16);color:#a7f3d0}
+  .fmt-tag.a{background:rgba(251,191,36,.16);color:#fde68a}
+  .history{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .chip{font-size:12px;padding:6px 11px;border-radius:999px;background:var(--card-strong);
+    border:1px solid var(--border);color:var(--muted);cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .chip:hover{color:var(--text);border-color:var(--accent)}
+  footer{margin-top:30px;font-size:12px;color:var(--muted);text-align:center}
+  @media(max-width:680px){.row,.row.two{grid-template-columns:1fr}.thumb{width:100%}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo">▶</div>
+      <div>
+        <h1>VideoParse <span class="badge">Pages + Actions + yt-dlp</span></h1>
+        <div class="sub">纯静态视频信息解析站 · 无需服务器</div>
+      </div>
+    </div>
+    <div class="pill"><span class="dot off" id="dot"></span><span id="connText">未配置 Token</span></div>
+  </header>
+
+  <div class="card">
+    <h2>解析视频 <span class="badge">步骤 1</span></h2>
+    <label for="url">视频页面链接（支持 yt-dlp 的站点，如 YouTube / Bilibili / 抖音 / Vimeo 等）</label>
+    <input id="url" type="text" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off">
+    <div class="actions">
+      <button class="btn" id="parseBtn">开始解析</button>
+      <button class="btn ghost sm" id="demoBtn">填入示例</button>
+      <span class="hint">解析由 GitHub Actions 在云端执行，通常需要 30～90 秒</span>
+    </div>
+    <div class="status" id="status"><span class="spinner"></span><span id="statusText"></span></div>
+    <div class="progress" id="progress"><i id="progressBar"></i></div>
+    <div class="notice" id="notice"></div>
+  </div>
+
+  <div class="card">
+    <h2>GitHub 配置 <span class="badge">步骤 2 · 仅保存在本机浏览器</span></h2>
+    <div class="row">
+      <div>
+        <label for="token">Personal Access Token</label>
+        <input id="token" type="password" placeholder="github_pat_... 或 ghp_..." autocomplete="off">
+      </div>
+      <div>
+        <label for="owner">仓库所有者</label>
+        <input id="owner" type="text" value="hbqjren">
+      </div>
+      <div>
+        <label for="repo">仓库名</label>
+        <input id="repo" type="text" value="video-parser">
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn ghost sm" id="saveBtn">保存配置</button>
+      <button class="btn ghost sm" id="testBtn">测试连接</button>
+      <button class="btn danger sm" id="clearBtn">清除 Token</button>
+    </div>
+    <details>
+      <summary>如何获取 Token（Fine-grained PAT，推荐）</summary>
+      <div class="hint" style="margin-top:8px">
+        1. 打开 <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub Token 创建页</a><br>
+        2. Repository access 选择 <code id="repoHint">hbqjren/video-parser</code><br>
+        3. Permissions 勾选：<code>Actions → Read and write</code>、<code>Contents → Read and write</code><br>
+        4. 生成后粘贴到上方并点击「保存配置」。<br>
+        Token 仅存于浏览器 localStorage，请求只发往 <code>api.github.com</code>，不会经过任何第三方。
+      </div>
+    </details>
+    <details>
+      <summary>目标平台风控 / 403 怎么办？</summary>
+      <div class="hint" style="margin-top:8px">
+        在仓库 <code>Settings → Secrets and variables → Actions</code> 中添加名为 <code>YTDLP_COOKIES</code> 的 Secret，内容为 Netscape 格式的 cookies.txt（从浏览器导出，仅用于访问你本人有权限的内容）。工作流会自动加载。
+      </div>
+    </details>
+  </div>
+
+  <div class="card" id="resultCard" style="display:none">
+    <h2>解析结果 <span class="badge" id="resultBadge"></span></h2>
+    <div class="meta">
+      <img class="thumb" id="thumb" alt="封面">
+      <div class="info">
+        <h3 id="title"></h3>
+        <div class="stats" id="stats"></div>
+        <div class="desc" id="desc"></div>
+      </div>
+    </div>
+    <div class="player" id="playerWrap" style="display:none">
+      <video id="player" controls playsinline preload="metadata"></video>
+      <div class="hint" id="playerHint" style="display:none;margin-top:6px"></div>
+    </div>
+    <div class="toolbar">
+      <button class="btn ghost sm" id="jsonBtn">下载原始 JSON</button>
+      <button class="btn ghost sm" id="copyPageBtn">复制视频页链接</button>
+      <span class="hint" id="expireHint">媒体直链通常有时效（部分平台仅数小时），失效后重新解析即可。</span>
+    </div>
+    <h2 style="margin-top:22px">可用流格式 <span class="badge" id="fmtCount"></span></h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>格式</th><th>分辨率</th><th>编码</th><th>大小</th><th>操作</th></tr></thead>
+        <tbody id="fmtBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>最近解析</h2>
+    <div class="history" id="history"><span class="hint">暂无记录</span></div>
+  </div>
+
+  <footer>
+    基于 GitHub Pages + GitHub Actions + yt-dlp 构建 · 请仅解析你有权访问的内容，并遵守平台条款与版权法规
+  </footer>
+</div>
+
+<script>
+const STORE_KEY = 'vparse_config_v1';
+const HIST_KEY  = 'vparse_history_v1';
+const POLL_MS = 3000, MAX_WAIT = 180000;
+const $ = id => document.getElementById(id);
+
+const cfg = Object.assign({token:'', owner:'hbqjren', repo:'video-parser', branch:'main'},
+  JSON.parse(localStorage.getItem(STORE_KEY) || '{}'));
+let history = JSON.parse(localStorage.getItem(HIST_KEY) || '[]');
+let lastResult = null;
+
+function syncForm(){
+  $('token').value = cfg.token; $('owner').value = cfg.owner; $('repo').value = cfg.repo;
+  $('repoHint').textContent = `${cfg.owner}/${cfg.repo}`;
+  $('dot').className = 'dot' + (cfg.token ? '' : ' off');
+  $('connText').textContent = cfg.token ? 'Token 已配置' : '未配置 Token';
+}
+function saveConfig(){
+  cfg.token = $('token').value.trim(); cfg.owner = $('owner').value.trim(); cfg.repo = $('repo').value.trim();
+  localStorage.setItem(STORE_KEY, JSON.stringify(cfg)); syncForm();
+}
+function notice(msg, type='info'){ const n=$('notice'); n.className='notice '+type; n.textContent=msg; }
+function clearNotice(){ $('notice').className='notice'; }
+function setStatus(msg, show=true){ $('statusText').textContent=msg; $('status').classList.toggle('show',show); }
+function setProgress(p){ $('progress').classList.add('show'); $('progressBar').style.width = p+'%'; }
+function hideProgress(){ $('progress').classList.remove('show'); $('progressBar').style.width='0%'; }
+
+async function gh(path, opts={}){
+  const headers = Object.assign({'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'}, opts.headers||{});
+  if(cfg.token) headers.Authorization = `Bearer ${cfg.token}`;
+  const res = await fetch(`https://api.github.com${path}`, Object.assign({}, opts, {headers}));
+  let data = null;
+  try{ data = await res.json(); }catch(e){}
+  if(!res.ok){
+    const msg = (data && data.message) || `HTTP ${res.status}`;
+    throw new Error(msg + (res.status===401 ? '（Token 无效或已过期）' : res.status===403 ? '（Token 权限不足或触发速率限制）' : ''));
+  }
+  return data;
+}
+
+function makeTaskId(){
+  const t = Date.now().toString(36);
+  const r = Math.random().toString(36).slice(2,8);
+  return `t${t}_${r}`;
+}
+function fmtNum(n){
+  if(n===null||n===undefined) return '—';
+  if(n>=1e8) return (n/1e8).toFixed(1)+'亿';
+  if(n>=1e4) return (n/1e4).toFixed(1)+'万';
+  return String(n);
+}
+function fmtDuration(s){
+  if(!s||s<0) return '—';
+  s=Math.floor(s); const h=Math.floor(s/3600),m=Math.floor(s%3600/60),sec=s%60;
+  return (h?h+':':'')+String(m).padStart(h?2:1,'0')+':'+String(sec).padStart(2,'0');
+}
+function fmtDate(s){
+  if(!s||!/^\d{8}$/.test(s)) return '—';
+  return `${s.slice(0,4)}-${s.slice(4,6)}-${s.slice(6,8)}`;
+}
+function esc(s){ return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function sleep(ms){ return new Promise(r=>setTimeout(r,ms)); }
+
+async function testConnection(){
+  saveConfig(); clearNotice();
+  if(!cfg.token){ notice('请先填写 GitHub Token。','err'); return false; }
+  try{
+    const u = await gh('/user');
+    await gh(`/repos/${cfg.owner}/${cfg.repo}/actions/workflows/parse.yml`);
+    notice(`连接成功：${u.login} → ${cfg.owner}/${cfg.repo}，可触发解析工作流。`,'ok');
+    return true;
+  }catch(e){ notice('测试失败：'+e.message,'err'); return false; }
+}
+
+async function loadResult(taskId){
+  const data = await gh(`/repos/${cfg.owner}/${cfg.repo}/contents/data/results/${encodeURIComponent(taskId)}.json?ref=${cfg.branch}&t=${Date.now()}`);
+  const bin = atob(data.content.replace(/\s/g,''));
+  const bytes = Uint8Array.from(bin, c=>c.charCodeAt(0));
+  return JSON.parse(new TextDecoder('utf-8').decode(bytes));
+}
+
+async function getLatestRunId(){
+  const data = await gh(`/repos/${cfg.owner}/${cfg.repo}/actions/runs?event=workflow_dispatch&branch=${encodeURIComponent(cfg.branch)}&per_page=5`);
+  return Math.max(0, ...(data.workflow_runs||[]).map(r=>r.id));
+}
+
+function renderResult(res){
+  lastResult = res;
+  $('resultCard').style.display='block';
+  $('resultBadge').textContent = res.extractor || 'unknown';
+  if(res.thumbnail){ $('thumb').src=res.thumbnail; $('thumb').style.display='block'; }
+  else $('thumb').style.display='none';
+  $('title').textContent = res.title || '未命名视频';
+  const stats = [
+    ['作者', res.uploader], ['时长', fmtDuration(res.duration)],
+    ['播放', fmtNum(res.view_count)], ['点赞', fmtNum(res.like_count)],
+    ['发布日期', fmtDate(res.upload_date)], ['平台', res.extractor]
+  ].filter(([,v])=>v);
+  $('stats').innerHTML = stats.map(([k,v])=>`<span class="stat">${esc(k)} <b>${esc(v)}</b></span>`).join('');
+  $('desc').textContent = res.description || '';
+
+  const formats = res.formats||[];
+  $('fmtCount').textContent = formats.length + ' 个';
+  const rec = res.recommended||{};
+  $('fmtBody').innerHTML = formats.slice(0,80).map(f=>{
+    const tags = [`<span class="fmt-tag ${f.has_video&&f.has_audio?'av':f.has_audio?'a':''}">${esc(f.format_id)}</span>`,
+      `<span class="fmt-tag">${esc(f.ext)}</span>`];
+    const dim = f.height ? `${f.width||'?'}×${f.height}${f.fps?' @'+Math.round(f.fps)+'fps':''}` : '—';
+    const codec = `${f.has_video?esc(f.vcodec):'—'} / ${f.has_audio?esc(f.acodec):'—'}`;
+    const isRec = [rec.best,rec.best_video,rec.best_audio].includes(f.format_id);
+    return `<tr>
+      <td>${tags.join('')}${isRec?'<span class="fmt-tag av">推荐</span>':''}</td>
+      <td>${dim}</td><td>${codec}</td><td>${esc(f.filesize_human||'—')}</td>
+      <td><button class="btn ghost sm" data-url="${esc(f.url)}" data-act="copy">复制链接</button>
+      <a class="btn sm" style="display:inline-block" href="${esc(f.url)}" target="_blank" rel="noopener">打开 / 下载</a></td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="5">无可用直链</td></tr>';
+
+  const byId = Object.fromEntries(formats.map(f=>[f.format_id,f]));
+  const preview = byId[rec.best] || formats.find(f=>f.has_video&&f.has_audio) || formats.find(f=>f.has_video);
+  if(preview && preview.url){
+    $('playerWrap').style.display='block';
+    $('player').poster = res.thumbnail||'';
+    $('player').src = preview.url;
+    $('playerHint').style.display='none';
+  }else{
+    $('playerWrap').style.display='none';
+  }
+  $('resultCard').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function addHistory(item){
+  history = [item, ...history.filter(h=>h.task_id!==item.task_id)].slice(0,10);
+  localStorage.setItem(HIST_KEY, JSON.stringify(history));
+  renderHistory();
+}
+function renderHistory(){
+  $('history').innerHTML = history.length ? history.map(h=>
+    `<span class="chip" data-task="${esc(h.task_id)}" title="${esc(h.title||h.url)}">${esc(h.title||h.url)}</span>`).join('')
+    : '<span class="hint">暂无记录</span>';
+}
+
+async function parse(){
+  saveConfig(); clearNotice();
+  const url = $('url').value.trim();
+  if(!url || !/^https?:\/\//i.test(url)){ notice('请输入以 http:// 或 https:// 开头的视频页面链接。','err'); return; }
+  if(!cfg.token){ notice('请先配置 GitHub Token（下方「GitHub 配置」）。','err'); return; }
+  const btn=$('parseBtn'); btn.disabled=true; setProgress(4);
+  const taskId = makeTaskId();
+  const started = Date.now();
+  try{
+    setStatus('检查工作流状态…');
+    const baseline = await getLatestRunId();
+    setStatus('正在触发 GitHub Actions…'); setProgress(10);
+    await gh(`/repos/${cfg.owner}/${cfg.repo}/actions/workflows/parse.yml/dispatches`,{
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ref:cfg.branch, inputs:{url, task_id:taskId}})
+    });
+    setStatus('任务已提交，等待 Actions 启动…'); setProgress(18);
+    let run = null, result = null;
+    while(Date.now()-started < MAX_WAIT){
+      await sleep(POLL_MS);
+      const runs = await gh(`/repos/${cfg.owner}/${cfg.repo}/actions/runs?event=workflow_dispatch&branch=${encodeURIComponent(cfg.branch)}&per_page=10`);
+      run = (runs.workflow_runs||[]).find(r=>r.id>baseline);
+      if(run){
+        const elapsed = Math.round((Date.now()-started)/1000);
+        if(run.status==='in_progress'){
+          setStatus(`yt-dlp 解析中…（已等待 ${elapsed}s）`);
+          setProgress(Math.min(78, 25 + elapsed));
+        }else if(run.status==='queued'){
+          setStatus(`Actions 排队中…（已等待 ${elapsed}s）`);
+          setProgress(Math.min(40, 18 + elapsed/2));
+        }else if(run.status==='completed'){
+          setStatus('读取解析结果…'); setProgress(90);
+          if(run.conclusion!=='success') throw new Error('Actions 运行失败（'+run.conclusion+'），请到仓库 Actions 页面查看日志。');
+          for(let i=0;i<6;i++){
+            try{ result = await loadResult(taskId); break; }
+            catch(e){ if(i===5) throw e; await sleep(1500); }
+          }
+          break;
+        }
+      }else{
+        const elapsed = Math.round((Date.now()-started)/1000);
+        setStatus(`等待 Actions 启动…（已等待 ${elapsed}s）`);
+      }
+    }
+    if(!result) throw new Error('等待超时，请到仓库 Actions 页面查看运行状态。');
+    setProgress(100);
+    if(!result.ok) throw new Error(result.error || '解析失败');
+    renderResult(result);
+    addHistory({task_id:taskId, url, title:result.title, time:Date.now()});
+    notice('解析完成。','ok');
+    setStatus(''); $('status').classList.remove('show');
+  }catch(e){
+    notice('解析失败：'+e.message,'err');
+    setStatus(''); $('status').classList.remove('show');
+  }finally{
+    btn.disabled=false; hideProgress();
+  }
+}
+
+$('saveBtn').onclick = ()=>{ saveConfig(); notice('配置已保存到本机浏览器。','ok'); };
+$('testBtn').onclick = testConnection;
+$('clearBtn').onclick = ()=>{ $('token').value=''; saveConfig(); notice('Token 已从本机清除。','info'); };
+$('parseBtn').onclick = parse;
+$('demoBtn').onclick = ()=>{ $('url').value='https://www.youtube.com/watch?v=jNQXAC9IVRw'; };
+$('copyPageBtn').onclick = ()=>{ if(lastResult) copy(lastResult.webpage_url); };
+$('jsonBtn').onclick = ()=>{
+  if(!lastResult) return;
+  const blob = new Blob([JSON.stringify(lastResult,null,2)],{type:'application/json'});
+  const a = document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download = (lastResult.id || 'video') + '.json'; a.click(); URL.revokeObjectURL(a.href);
+};
+$('history').onclick = async e=>{
+  const chip = e.target.closest('[data-task]'); if(!chip) return;
+  saveConfig(); clearNotice();
+  try{
+    const res = await loadResult(chip.dataset.task);
+    if(res.ok) renderResult(res); else notice(res.error||'该结果解析失败','err');
+  }catch(err){ notice('读取历史结果失败：'+err.message,'err'); }
+};
+$('fmtBody').onclick = e=>{
+  const b = e.target.closest('[data-act="copy"]'); if(b) copy(b.dataset.url);
+};
+async function copy(text){
+  try{ await navigator.clipboard.writeText(text); notice('已复制到剪贴板。','ok'); }
+  catch(e){ notice('复制失败，请手动复制链接。','err'); }
+}
+$('player').addEventListener('error', ()=>{
+  $('playerHint').textContent='浏览器无法直接播放该流（可能受防盗链或编码限制），请使用下方「打开 / 下载」或复制链接。';
+  $('playerHint').style.display='block';
+});
+$('url').addEventListener('keydown', e=>{ if(e.key==='Enter') parse(); });
+syncForm(); renderHistory();
+</script>
+</body>
+</html>
